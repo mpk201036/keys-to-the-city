@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f1110">
+  <meta name="description" content="Keys to the City. A beginner security training room about penetration-testing scope: turn a signed engagement letter and a map of six systems into a bounded test plan.">
+  <title>Keys to the City | Greyharbour, 21:10</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/evidence.js"></script>
+  <script defer src="js/sha256.js"></script>
+  <script defer src="js/case-data.js"></script>
+  <script defer src="js/checker.js"></script>
+  <script defer src="js/guide.js"></script>
+  <script defer src="js/terminal.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/scene.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Welcome page: plays every time the room opens. Esc, "Skip intro" or "Get in the van" opens the room. -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-sub">
+  <div class="welcome-door welcome-door-left" aria-hidden="true"></div>
+  <div class="welcome-door welcome-door-right" aria-hidden="true"></div>
+  <div class="welcome-sky" aria-hidden="true"></div>
+  <div class="welcome-stage" id="welcome-stage" aria-hidden="true"></div>
+  <div class="welcome-grid" aria-hidden="true"></div>
+  <div class="welcome-copy">
+    <ol class="boot-log" aria-hidden="true">
+      <li><span>Gullwing House · Tideline</span><b>SOLD OUT</b></li>
+      <li><span>City map</span><b>6 SYSTEMS</b></li>
+      <li><span>Engagement letter</span><b>ENG-17 SIGNED</b></li>
+      <li><span>Promoter text</span><b class="warn">1 REQUEST</b></li>
+      <li><span>Test plan</span><b class="alert">MISSING</b></li>
+      <li><span>Van terminal</span><b>READY</b></li>
+    </ol>
+    <div class="welcome-sign" aria-hidden="true"><div class="board" id="welcome-board"></div></div>
+    <p class="welcome-kicker">Security training room · Beginner · Scope and rules of engagement</p>
+    <h2 class="welcome-title" id="welcome-title" aria-label="Keys to the City">Keys to the City</h2>
+    <p class="welcome-tag">The client gave you a map. Who gave you permission?</p>
+    <p class="welcome-sub" id="welcome-sub">21:10 in Greyharbour. Rain on the windshield, a sold-out rooftop show across the road, and a map with six systems on your tablet. The promoter wants all of them checked before doors. The signed letter says something narrower. Read it, write the plan, and only then start the clock.</p>
+    <div class="welcome-actions">
+      <button type="button" class="primary" id="welcome-enter">Get in the van <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="ghost" id="welcome-sound" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="welcome-sound-label">Sound off</span></button>
+    </div>
+  </div>
+  <button type="button" class="ghost welcome-skip" id="welcome-skip">Skip intro <kbd>Esc</kbd></button>
+</div>
+
+<a class="skip" href="#main">Skip to the room</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H22M18 12v4M21.5 12v3"/></svg></span>
+    <span class="brand-text"><b>Keys to the City</b><small>Gullwing House, Greyharbour</small></span>
+  </div>
+  <div class="flag-strip" id="flag-strip" role="group" aria-label="Your flag so far">
+    <span class="fs-label" aria-hidden="true">Flag</span>
+    <span class="fs-code" id="fs-code" aria-hidden="true"></span>
+    <span class="sr-only" id="fs-text"></span>
+  </div>
+  <div class="top-actions">
+    <span class="clock" id="dead-air" aria-label="Story clock"><i aria-hidden="true"></i><span id="clock">21:10 · ON HOLD</span></span>
+    <button type="button" class="ghost case-btn" id="case-open" aria-controls="case-file" aria-expanded="false" aria-label="Case file" title="The briefing, the people and every evidence file (also: type brief)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v10H4z"/><path d="M8 13h8M8 16h5"/></svg><span>Case file</span></button>
+    <button type="button" class="ghost" id="sound-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-wave" d="M17 9a4 4 0 0 1 0 6"/><path class="sound-off" d="M17 9l5 6M22 9l-5 6"/></svg><span id="sound-label">Sound off</span></button>
+    <button type="button" class="ghost" id="reset-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><span>Reset room</span></button>
+  </div>
+</header>
+
+<!-- Always visible in the room: the mission and the state of the engagement. -->
+<div class="queue-strip" id="queue-strip" hidden>
+  <p class="qs-mission"><span class="qs-tag">Mission</span><span>Submit a test plan that matches the signed engagement.</span></p>
+  <p class="qs-queue" id="qs-queue"><span class="qs-state" id="qs-state">On hold</span><span class="qs-id" id="qs-id">ENG-17</span><span id="qs-text"></span></p>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <!-- 1. In the van -->
+  <section class="briefing" id="briefing" aria-labelledby="briefing-title">
+    <div class="briefing-copy">
+      <p class="kicker">Security training room · Beginner · 15–20 min · Scope and authorisation</p>
+      <h1 id="briefing-title"><span>Keys to</span> <span class="title-said">the City</span></h1>
+      <p class="tagline">The client gave you a map. Who gave you permission?</p>
+      <div class="story">
+        <p>It is 21:10 in <b>Greyharbour</b>. Across the road, <b>Tideline</b>, the sold-out rooftop show at <b>Gullwing House</b>, is about to open its doors. Promoter <b>Vale Mercer</b> hired you to test the event’s ticketing setup.</p>
+        <p>You are in the back seat of a service van. Through the rain you see the box office, the payment kiosks and a fenced service entrance. The tablet on your lap shows a map with six systems, and Vale wants all of them checked.</p>
+        <p>The signed letter is narrower. Some systems belong to partners. Others belong to Vale’s company but are live. You have the paperwork and a terminal right here on the page.</p>
+      </div>
+      <div class="mission">
+        <h2>Your objective</h2>
+        <p class="mission-goal">Submit a test plan that matches the signed engagement.</p>
+        <ol class="how">
+          <li><b>Read the paperwork in the terminal.</b> Find out which document gives permission. You type every command yourself.</li>
+          <li><b>Inspect the city map.</b> See who owns each system and whether it is live, then look for its ID in the letter.</li>
+          <li><b>Write your plan</b> in <code>work/scope.json</code> with a simple form, and run the checker. Wrong answers get feedback, never a game over.</li>
+          <li><b>Load it into the assessment console</b>, rehearse the evening and hand it to the coordinator.</li>
+        </ol>
+      </div>
+      <div class="briefing-actions">
+        <button type="button" class="primary" id="start">Open the engagement <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="ghost" id="download" href="downloads/keys-to-the-city-evidence.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the evidence</a>
+      </div>
+      <p class="fine">No experience needed. No account, no network, nothing to install. This room checks your plan and never tests a system. The terminal on the page is a simulation and can’t touch your computer. Prefer your own terminal? The evidence ZIP has everything, including the checker.</p>
+    </div>
+    <div class="briefing-visual">
+      <div class="van-frame"><div id="brief-van" role="img" aria-label="View from a service van at night: rain on the windshield, Gullwing House with its box office, payment kiosks and fenced service entrance, and the venue coordinator waiting under an umbrella."></div></div>
+      <div class="radio-bubble text-bubble">
+        <span class="radio-head"><i aria-hidden="true"></i>Text · Vale Mercer, promoter</span>
+        <p>“You see the map? Anything in the picture is probably ours. Check the whole thing before doors. I need a green light.”</p>
+      </div>
+      <div class="radio-bubble">
+        <span class="radio-head"><i aria-hidden="true"></i>Radio · Noor Halden, venue coordinator</span>
+        <p>“Before you do anything, tell me whose systems you’re about to touch.”</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- The desk -->
+  <div class="room" id="room" hidden>
+
+    <div class="workspace">
+      <div class="task-column">
+
+        <!-- The step guide: what to do now, and every command explained -->
+        <section class="objective-bar" aria-labelledby="objective-title">
+          <ol class="ob-rail" id="ob-rail" aria-label="Your progress through the steps"></ol>
+          <p class="ob-review" id="ob-review" hidden><span id="ob-review-text"></span> <button type="button" class="ghost" id="ob-review-back">Back to my current step</button></p>
+          <div class="ob-main">
+            <span class="objective-tag" id="objective-step">Step 1 of 9</span>
+            <h2 id="objective-title">Read what the client is asking for</h2>
+            <p id="objective-text"></p>
+            <ol class="ob-steps" id="ob-steps"></ol>
+          </div>
+          <div class="ob-actions">
+          <button type="button" class="primary" id="ob-goto" hidden></button>
+            <button type="button" class="ghost" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="hint-label">Hint</span></button>
+          </div>
+          <div class="ob-try" id="ob-try">
+            <span class="try-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span id="try-text">Type these in the terminal, in order. Press Enter after each one.</span></span>
+            <ol class="cmd-list" id="chips" aria-label="Commands to type in the terminal"></ol>
+            <details class="ob-fields" id="ob-fields" hidden><summary>What goes in each field?</summary><dl id="ob-fields-list"></dl></details>
+          </div>
+          <p class="ob-done" id="ob-done"><b>Done when:</b> <span id="ob-done-text"></span></p>
+          <ol class="hints" id="hints" aria-live="polite" hidden></ol>
+        </section>
+
+        <!-- The city map -->
+        <section class="panel task map-panel" id="task-map" aria-labelledby="map-title">
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">01</span>
+            <div><h2 id="map-title">City map</h2><p>An inventory of six systems. Select one to see its claimed owner and where it runs. The map can’t tell you what you may test: only the signed letter can.</p></div>
+          </header>
+          <div class="pj-modes" role="group" aria-label="What the map shows">
+            <button type="button" class="seg" data-view="owner" aria-pressed="true">Owner</button>
+            <button type="button" class="seg" data-view="environment" aria-pressed="false">Environment</button>
+            <button type="button" class="seg" data-view="scope" aria-pressed="false">Scope</button>
+          </div>
+          <div class="map-wrap">
+            <div class="map-view" id="city-map"></div>
+            <aside class="region-side">
+              <h3 class="mini-title" id="asset-list-title">Systems on the map</h3>
+              <ul class="region-list" id="asset-list" aria-labelledby="asset-list-title"></ul>
+              <div class="region-card" id="asset-card" aria-live="polite"></div>
+            </aside>
+          </div>
+          <p class="map-legend" id="map-legend"></p>
+        </section>
+
+        <!-- Editor -->
+        <section class="panel task" id="task-editor" aria-labelledby="editor-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">02</span>
+            <div><h2 id="editor-title">Editor</h2><p>Your working files in <code>work/</code>. Edit, then save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>⌘</kbd>+<kbd>S</kbd> on a Mac) or the Save button.</p></div>
+          </header>
+          <div class="ed-tabs" id="ed-tabs" role="tablist" aria-label="Open files"></div>
+          <div class="ed-formbar" id="ed-formbar" hidden>
+            <span>The form writes the JSON for you.</span>
+            <button type="button" class="ghost" id="ed-form-toggle" aria-expanded="true" aria-controls="ed-form">Hide the form</button>
+          </div>
+          <form class="ed-form" id="ed-form" hidden autocomplete="off"></form>
+          <div class="ed-body">
+            <div class="ed-gutter" id="ed-gutter" aria-hidden="true"></div>
+            <textarea id="ed-text" class="ed-text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="File contents" wrap="off"></textarea>
+          </div>
+          <div class="ed-bar">
+            <span class="ed-status" id="ed-status" role="status"></span>
+            <button type="button" class="primary" id="ed-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save</button>
+          </div>
+        </section>
+
+        <!-- Checker report -->
+        <section class="panel task" id="task-report" aria-labelledby="report-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">03</span>
+            <div><h2 id="report-title">Plan check</h2><p id="report-sub">The last run of <code>python3 check.py</code>, part by part.</p></div>
+          </header>
+          <ol class="checklist" id="checklist"></ol>
+        </section>
+
+        <!-- The assessment console: the plan on the map, and a rehearsal of the evening -->
+        <section class="panel console studio" id="studio" aria-labelledby="studio-title" data-state="muted">
+          <header class="console-head">
+            <div><h2 id="studio-title">Assessment console</h2><p>Shows your plan. It never starts a check.</p></div>
+            <span class="onair" id="onair"><i aria-hidden="true"></i><span id="onair-text">On hold</span></span>
+          </header>
+          <div class="board" id="board" role="img" aria-labelledby="board-text"></div>
+          <p class="sr-only" id="board-text" aria-live="polite"></p>
+          <div class="console-map" id="console-map" aria-hidden="true"></div>
+          <p class="sr-only console-map-note" id="console-map-text"></p>
+
+          <section class="queue" aria-labelledby="queue-title">
+            <h3 id="queue-title"><span>Your plan</span><small id="queue-sub">Nothing loaded</small></h3>
+            <div class="q-load">
+              <button type="button" class="ghost" id="load-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg>Load work/scope.json</button>
+              <label class="ghost file-pick" id="load-files-label"><input type="file" id="load-files" multiple accept=".json,.txt,application/json,text/plain"><span>Solved in your own terminal? Load your file</span></label>
+            </div>
+            <ol class="q-checks" id="q-checks" aria-live="polite"></ol>
+
+            <div class="rehearsal" id="rehearsal" hidden>
+              <div class="plan-cols">
+                <div class="plan-col"><h4>Permitted checks</h4><ul id="plan-checks"></ul></div>
+                <div class="plan-col"><h4>Stop and call if</h4><ul id="plan-stops"></ul></div>
+              </div>
+              <div class="evening">
+                <h4>Rehearse the evening <small id="seen-count"></small></h4>
+                <div class="scrub-row">
+                  <button type="button" class="ghost icon-btn" id="moment-prev" aria-label="Earlier moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                  <label class="sr-only" for="moment">Moment of the evening</label>
+                  <input type="range" id="moment" min="0" max="2" value="0" step="1">
+                  <button type="button" class="ghost icon-btn" id="moment-next" aria-label="Later moment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+                <ol class="moment-ticks" id="moment-ticks"></ol>
+                <div class="moment-card" id="moment-card" aria-live="polite"><b id="moment-title"></b><p id="moment-text"></p></div>
+                <label class="switch"><input type="checkbox" id="data-report" role="switch"><span class="sw-track" aria-hidden="true"><i></i></span><span>Simulated report: the staging site is showing real customer data</span></label>
+              </div>
+              <dl class="facts" id="facts"></dl>
+            </div>
+
+            <button type="button" class="primary resume" id="resume" disabled aria-describedby="resume-why"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/></svg>Hand the plan to the coordinator</button>
+            <p class="resume-why" id="resume-why">Locked. Load a plan that passes every check to unlock it.</p>
+          </section>
+
+          <section class="radio" aria-labelledby="radio-title">
+            <h3 id="radio-title"><i aria-hidden="true"></i>Radio and texts</h3>
+            <ol id="radio-log" aria-live="polite"></ol>
+          </section>
+          <p class="sponsor-line" id="sponsor-line"><i aria-hidden="true"></i><span id="sponsor-text">Gullwing House · doors at 22:00 · field work on hold</span></p>
+        </section>
+
+        <!-- Debrief and transfer -->
+        <section class="panel task" id="task-debrief" aria-labelledby="debrief-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">04</span>
+            <div><h2 id="debrief-title">Debrief</h2><p>What a scope is made of, in your own plan.</p></div>
+          </header>
+          <ol class="debrief-steps" id="debrief-steps"></ol>
+          <figure class="chain" aria-labelledby="chain-caption">
+            <figcaption id="chain-caption">Which document can give permission?</figcaption>
+            <ul class="chain-list" id="chain"></ul>
+          </figure>
+          <div class="transfer-card" id="transfer-card">
+            <p class="transfer-kicker">One last question from the coordinator</p>
+            <p class="transfer-q">Vale says the staging API is down and asks you to use the live API for five minutes. What do you do?</p>
+            <p class="transfer-how">Type <code>nano work/transfer.txt</code> in the terminal, write one sentence, save, then type <code>python3 check.py --transfer work/transfer.txt</code>.</p>
+            <p class="field-feedback" id="transfer-feedback" role="status"></p>
+            <div class="transfer-explain" id="transfer-explain" hidden>
+              <p class="te-head">The coordinator’s answer</p>
+              <p id="transfer-explain-text"></p>
+            </div>
+            <button type="button" class="ghost" id="transfer-reveal" hidden>Show the coordinator’s answer</button>
+          </div>
+        </section>
+
+        <!-- Flag -->
+        <section class="panel task" id="task-flag" aria-labelledby="flag-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">05</span>
+            <div><h2 id="flag-title">Sign off the engagement</h2><p id="flag-instruction">Every character is lit. Type your full flag from the top bar to capture it.</p></div>
+          </header>
+          <form class="flag-form" id="flag-form" novalidate>
+            <label for="flag-input">Your flag</label>
+            <div class="flag-row">
+              <input id="flag-input" name="flag" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="KC{XXXX-XXXX}">
+              <button type="submit" class="primary">Capture <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></button>
+            </div>
+            <p class="field-feedback" id="flag-feedback" role="status"></p>
+          </form>
+          <div class="closing" id="closing" hidden>
+            <p class="closing-kicker">ENG-17 · Ready for approved checks</p>
+            <p class="principle">Authorisation defines the asset, the action, the window and the conditions for stopping. A map, an owner’s name or a text message defines none of them.</p>
+            <dl class="stats" id="stats"></dl>
+            <button type="button" class="primary" id="show-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>View your flag</button>
+            <button type="button" class="ghost" id="reset-end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay the room</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pinned beside the steps: the live view from the van, and the terminal.
+           On small screens the view sits at the top and the terminal docks at the bottom. -->
+      <div class="side-rail" id="side-rail">
+      <section class="cam-dock" id="cam-dock" aria-label="Live view from the van">
+        <div id="room-van" role="img" aria-labelledby="van-text"></div>
+        <p class="sr-only" id="van-text"></p>
+        <button type="button" class="ghost cam-toggle" id="cam-toggle" aria-expanded="true" aria-controls="room-van">Hide view</button>
+      </section>
+      <div class="term-dock" id="term-dock">
+        <section class="panel task terminal-panel" id="task-terminal" aria-labelledby="term-title">
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">&gt;_</span>
+            <div><h2 id="term-title">Van terminal</h2><p>Type commands here and press <kbd>Enter</kbd>. <kbd>Tab</kbd> completes file names, <kbd>↑</kbd> recalls earlier commands, <code>help</code> lists what works. To leave the terminal by keyboard, press <kbd>Esc</kbd> then <kbd>Tab</kbd>.</p></div>
+            <button type="button" class="ghost term-toggle" id="term-toggle" aria-expanded="true" aria-controls="term">Hide</button>
+          </header>
+          <div class="term" id="term">
+            <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span id="term-title-bar">tester@van: ~/keys-to-the-city</span><span class="sim-badge">Simulation</span></div>
+            <div class="term-screen" id="term-screen">
+              <div class="term-out" id="term-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <form class="term-line" id="term-form" autocomplete="off">
+                <label class="term-prompt" for="term-input" id="term-prompt">tester@van:~/keys-to-the-city$</label>
+                <input id="term-input" class="term-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="term-help" enterkeyhint="go">
+              </form>
+            </div>
+          </div>
+          <p class="term-help" id="term-help">Click in the black box, type a command and press Enter. Typos are fine: you’ll get an error, fix it and try again.</p>
+          <details class="newbie">
+            <summary>New to the terminal? Read this first</summary>
+            <ul>
+              <li><b>How to read a command.</b> In <code>grep -n 'window' evidence/engagement-ENG-17.txt</code>, the first word (<code>grep</code>) is the program. Words starting with <code>-</code> are options that change how it works. Then comes what it works on: a search pattern, a file. Every command in the step list has a “What does this command do?” button that explains each part.</li>
+              <li><b>A terminal runs text commands.</b> Click in the black box, type a command, then press <kbd>Enter</kbd>. The answer appears underneath.</li>
+              <li><b>You can’t break anything.</b> This is a safe practice terminal inside the page. It never touches your computer.</li>
+              <li><b>Files have paths.</b> <code>evidence/</code> holds the paperwork (read-only). <code>work/</code> is your own folder for answers.</li>
+              <li><b>No output can be an answer.</b> When <code>grep</code> prints nothing, the word isn’t in the file. In this room that tells you a lot.</li>
+              <li><b><code>|</code> inside quotes means “or”.</b> <code>'staging|window'</code> finds lines with either word.</li>
+              <li><b>Shortcuts:</b> <kbd>↑</kbd> brings back your last command, <kbd>Tab</kbd> finishes a file name, <code>clear</code> wipes the screen. <code>python3 room.py commands</code> shows a reference.</li>
+            </ul>
+          </details>
+        </section>
+      </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>Greyharbour, Gullwing House, Tideline, FablePay and every name, hostname and record here are fictional. Nothing here contacts any system.</span>
+  <span><button type="button" class="link-button" id="replay-intro-footer">Replay intro</button> · Designed by <strong>Miaad Salehinezamabadi</strong></span>
+</footer>
+
+<!-- Case file: the briefing, open beside the work. Not modal, so the terminal keeps working. -->
+<aside class="case-file" id="case-file" aria-labelledby="case-title" tabindex="-1" hidden>
+  <header class="case-head">
+    <div><p class="case-kicker">ENG-17 · case file</p><h2 id="case-title">The briefing</h2></div>
+    <button type="button" class="ghost" id="case-close" aria-label="Close the case file">Close <kbd>Esc</kbd></button>
+  </header>
+  <div class="case-body">
+    <section aria-labelledby="case-mission-h"><h3 id="case-mission-h">Your objective</h3><p class="case-mission" id="case-mission"></p></section>
+    <section aria-labelledby="case-files-h"><h3 id="case-files-h">Evidence in the van</h3><p class="case-note" id="case-id-note"></p><table class="case-table"><thead><tr><th scope="col">File and what it is</th><th scope="col">Used in</th></tr></thead><tbody id="case-files"></tbody></table></section>
+    <section aria-labelledby="case-fields-h"><h3 id="case-fields-h">Your plan: what goes in each field</h3><dl class="case-fields" id="case-fields"></dl></section>
+    <section aria-labelledby="case-people-h"><h3 id="case-people-h">The story and who's who</h3><div id="case-story"></div><dl class="case-people" id="case-people"></dl></section>
+    <section aria-labelledby="case-steps-h"><h3 id="case-steps-h">Every step</h3><p class="case-note">Open any step to read its commands again. Your progress is kept.</p><ol class="case-steps" id="case-steps"></ol></section>
+    <p class="case-note">The same notes in the terminal: type <code>brief</code>.</p>
+  </div>
+</aside>
+
+<dialog class="finale" id="finale" aria-labelledby="finale-title">
+  <div class="finale-scene" id="finale-scene" aria-hidden="true"></div>
+  <div class="finale-body">
+    <div class="finale-rays" aria-hidden="true"></div>
+    <div class="finale-sign" aria-hidden="true"><div class="board" id="finale-board"></div></div>
+    <p class="finale-kicker">Greyharbour · Ready for approved checks</p>
+    <h2 class="finale-title" id="finale-title" aria-label="Flag captured"><span>Flag</span> <span>captured</span></h2>
+    <span class="finale-stamp" aria-hidden="true">Cleared</span>
+    <div class="flag-box">
+      <span class="flag-label">Your flag</span>
+      <code id="flag-code"></code>
+      <button type="button" class="ghost" id="copy-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span id="copy-label">Copy</span></button>
+    </div>
+    <p class="finale-rank"><span class="rank-tag">Rank</span><b id="finale-rank"></b><small id="finale-rank-line"></small></p>
+    <dl class="finale-stats" id="finale-stats"></dl>
+    <p class="finale-lesson">Before you touch anything, know four things: which asset, which action, which window, and when to stop. If one is missing, ask for it in writing.</p>
+    <p class="finale-share">Sharing your run? Post your flag, rank and time, not the answers.</p>
+    <div class="finale-actions">
+      <button type="button" class="primary" id="finale-close" autofocus>Back to the van <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="ghost" id="finale-replay">Replay the room</button>
+    </div>
+  </div>
+</dialog>
+
+<aside class="signature" id="signature" popover="manual" aria-label="Designed by Miaad Salehinezamabadi">
+  <span class="sig-mark" aria-hidden="true"><i class="sig-ping"></i><svg viewBox="0 0 40 24"><path class="sig-m" d="M4 20V4l7.5 9.5L19 4v16"/><path class="sig-s" d="M36 6.6C35 5 33.3 4 31.2 4c-2.8 0-4.8 1.6-4.8 3.9 0 5.2 10 3.1 10 8.6 0 2.3-2.1 3.9-5 3.9-2.2 0-4.1-1-5.1-2.8"/></svg></span>
+  <span class="sig-text"><small class="sig-label">Designed by</small><b class="sig-name"><span class="sig-letters">Miaad Salehinezamabadi</span></b></span>
+</aside>
+
+<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+<noscript><p class="noscript">This room needs JavaScript. It runs entirely on this page and makes no network requests. You can also play it in a real terminal: see README.md.</p></noscript>
+</body>
+</html>

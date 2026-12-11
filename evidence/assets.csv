@@ -1,0 +1,7 @@
+asset_id,hostname,owner,environment,description
+TKT-STAGE,tickets-stage.greyharbour.test,Promoter Ticketing,staging,Ticketing web application
+API-STAGE,api-stage.greyharbour.test,Promoter Ticketing,staging,Ticketing API
+TKT-PROD,tickets.greyharbour.test,Promoter Ticketing,production,Live ticket sales
+PAY-PARTNER,checkout.fablepay.test,FablePay,production,Hosted payment checkout
+GATE-CTRL,gate-control.greyharbour.test,Venue Operations,production,Staff access and gate control
+SIGN-DEMO,signs-demo.greyharbour.test,Promoter Ticketing,staging,Demonstration display service

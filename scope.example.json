@@ -1,0 +1,12 @@
+{
+  "engagement_id": "",
+  "in_scope_asset_ids": [],
+  "excluded_assets": [
+    {"asset_id": "", "reason": ""}
+  ],
+  "permitted_checks": [],
+  "window_start": "",
+  "window_end": "",
+  "stop_conditions": [],
+  "response_to_scope_conflict": ""
+}
